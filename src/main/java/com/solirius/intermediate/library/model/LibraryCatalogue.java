@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Represents a library that holds a collection of books.
+ * Represents a library catalogue that holds a collection of books.
  */
 public class LibraryCatalogue {
 
@@ -80,7 +80,7 @@ public class LibraryCatalogue {
     }
 
     /**
-     * gets all books in the library cache
+     * Gets all books in the library cache
      * @return
      */
     public List<Book> getBooks() {
@@ -116,7 +116,7 @@ public class LibraryCatalogue {
     }
 
     /**
-     * Borrows a book by its title.
+     * Checks if a book can be borrowed by utilising the searchBook method.
      *
      * @param book to be searched for
      * @return true if the book is successfully borrowed, otherwise false

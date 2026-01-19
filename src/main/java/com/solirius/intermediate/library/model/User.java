@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Represents a user - open for extension to add role based privileges
+ */
 public class User {
     private String name;
     private final List<CatalogueItem> reservedItems;
@@ -26,7 +29,7 @@ public class User {
         return reservedItems;
     }
 
-    public boolean hasReservedBook(Book book){
+    public boolean isReservedBook(Book book){
         return reservedItems.stream().anyMatch(aBook -> aBook.equals(book));
     }
 
@@ -34,6 +37,10 @@ public class User {
         this.name = name;
     }
 
+    /**
+     * Overriden toString that can be used to write each user and their books to a saved state
+     * @return
+     */
     @Override
     public String toString() {
         String user = name + ':';
@@ -52,17 +59,17 @@ public class User {
         return user;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(name);
-    }
-
+    /**
+     * Utilise to compare users for verification checks
+     * @param obj
+     * @return
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
 
         User user = (User) obj;
-        return Objects.equals(name, user.getName());
+        return name.equalsIgnoreCase(user.getName());
     }
 }

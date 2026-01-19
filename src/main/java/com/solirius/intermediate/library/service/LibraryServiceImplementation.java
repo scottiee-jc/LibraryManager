@@ -70,7 +70,7 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
                 throw new RuntimeException("Input cannot be empty");
             } else {
                 Book tempBook = new Book(title, author);
-                if (!user.hasReservedBook(tempBook)){
+                if (!user.isReservedBook(tempBook)){
                     throw new NotBorrowedException("Book has not been borrowed");
                 }
                 if (library.getLibraryCatalogue().canReturnBook(tempBook)){

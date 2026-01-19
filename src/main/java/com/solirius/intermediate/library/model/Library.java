@@ -1,7 +1,9 @@
 package com.solirius.intermediate.library.model;
 
+/**
+ * Library class restructured to represent a simple domain model, holding the users and library catalogue, as well as a name
+ */
 public class Library {
-
     String name;
     final LibraryCatalogue libraryCatalogue;
     final UserCatalogue users;

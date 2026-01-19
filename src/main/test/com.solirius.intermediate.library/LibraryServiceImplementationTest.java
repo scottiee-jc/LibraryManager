@@ -50,7 +50,7 @@ class LibraryServiceImplementationTest {
         Book b1 = new Book("A",1, false,"Author1");
         Book b2 = new Book("B", 1, true, "Author2");
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
-        when(catalogue.viewAvailableBooks()).thenReturn(List.of(b1, b2));
+        when(catalogue.getBooks()).thenReturn(List.of(b1, b2));
 
         String path = "test-output.txt";
         service.saveLibraryState(path);

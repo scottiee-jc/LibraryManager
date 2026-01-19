@@ -19,31 +19,55 @@ public class UserService implements UserItemsRepository {
         this.library = library;
     }
 
+    /**
+     * Saves a user to the library state
+     * @param user
+     */
     public void addUser(User user){
         library.getUsers().getLibraryUsers().add(user);
     }
 
+    /**
+     * Validates the existence of a user
+     * @param user
+     * @return
+     */
     public boolean userExists(User user){
         return library.getUsers().getLibraryUsers().contains(user);
     }
 
+    /**
+     * Retrieves a user based on the values used in the overriden @equals method in User
+     * @param user
+     * @return
+     */
     public User retrieveUser(User user){
         return library.getUsers().getLibraryUsers().stream().filter(aUser -> aUser.equals(user)).findFirst().get();
     }
 
     @Override
     public void removeItem(User user, Book book) {
+        // todo in future
     }
 
+    /**
+     * adds an item to the user reserved list of items if they haven't already reserved it
+     * @param user
+     * @param book
+     * @throws AlreadyBorrowedException if user has already reserved this book
+     */
     @Override
     public void addItem(User user, Book book) throws AlreadyBorrowedException {
-        if (!user.hasReservedBook(book)){
+        if (!user.isReservedBook(book)){
             user.getReservedItems().add(book);
         } else {
             throw new AlreadyBorrowedException("User has already borrowed this book!");
         }
     }
 
+    /**
+     * Saves the list of users to a persistence file, similarly to the library catalogue
+     */
     @Override
     public void saveState() {
         try (BufferedWriter writer =

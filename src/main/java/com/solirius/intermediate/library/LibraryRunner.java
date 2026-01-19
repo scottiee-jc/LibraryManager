@@ -12,38 +12,39 @@ import java.util.Scanner;
 
 import static com.solirius.intermediate.library.constants.LibraryConstants.*;
 
+/**
+ * Dedicated class containing the switch logic to control the flow of the program
+ */
 public class LibraryRunner {
     private final static String libraryFilePath = "library.txt";
     private final static String userFilePath = "libraryUsers.txt";
     private final LibraryServiceImplementation libraryServiceImplementation;
     private final UserService userService;
 
+    /**
+     * Initiliases the services used to manage the user / catalogue business logic
+     */
     LibraryRunner() {
         Library library = new Library("LibraryCatalogue", new LibraryCatalogue(libraryFilePath), new UserCatalogue(userFilePath));
         userService = new UserService(library);
         libraryServiceImplementation = new LibraryServiceImplementation(library, userService);
     }
 
+    /**
+     * method to run the library management system.
+     */
     public void runLMS() {
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
-        System.out.println("Welcome to the LibraryCatalogue Management System!");
-        System.out.println("What is your name?");
-        String name = scanner.nextLine();
-        System.out.println("Hi, " + name + "!");
-        User user = new User(name);
-        if (!userService.userExists(user)){
-            userService.addUser(user);
-        } else {
-            user = userService.retrieveUser(user);
-        }
-
         while (running) {
             System.out.println(MENU);
             String input = scanner.nextLine();
-            if (isValidInput(input)){
-                int choice = Integer.parseInt(input.replaceAll("[^0-9]", ""));
+            if (isValidInput(input)){ // validates input
+
+                int choice = Integer.parseInt(input.replaceAll("[^0-9]", "")); // removes non-digit chars
+
+                User user = userManagementFunction(scanner);
 
                 switch (choice) {
                     case ADD_A_BOOK_OPTION -> libraryServiceImplementation.addItemToCatalogue(scanner);
@@ -64,10 +65,40 @@ public class LibraryRunner {
         scanner.close();
     }
 
+    /**
+     * Handles the user onboarding
+     * @param scanner
+     * @return
+     */
+    private User userManagementFunction(Scanner scanner){
+        System.out.println("Welcome to the LibraryCatalogue Management System!");
+        System.out.println("What is your name?");
+        String name = scanner.nextLine();
+        User user = new User(name);
+        if (!userService.userExists(user)){
+            System.out.println("Hi, " + name + "! Welcome aboard.");
+            userService.addUser(user);
+            return user;
+        } else {
+            System.out.println("Welcome back, " + name.toLowerCase() + "!");
+            return userService.retrieveUser(user);
+        }
+    }
+
+    /**
+     * Validates the input from the user during the menu
+     * @param input
+     * @return
+     */
+
     private boolean isValidInput(String input){
         input = input.replaceAll("[^0-9]", "");
         return !input.isEmpty() && !input.isBlank() && input.matches("\\d");
     }
+
+    /**
+     * exits the program, saving the library state for catalogue items and users
+     */
 
     private void exitOption(){
         System.out.println("Saving library state...");
