@@ -18,13 +18,13 @@ public class Book extends CatalogueItem{
      *
      * @param author the author of the book
      */
-    public Book(String title, int numberOfCopies, boolean isBorrowed, String author) {
-        super(title, numberOfCopies, isBorrowed);
+    public Book(String title, int numberOfCopies, int available, String author) {
+        super(title, numberOfCopies, available);
         this.author = author;
     }
 
     public Book(String title, String author) {
-        super (title, 1, false);
+        super (title, 1, 1);
         this.author = author;
     }
 
@@ -35,7 +35,7 @@ public class Book extends CatalogueItem{
     @Override
     public String toString() {
         return getTitle() + " by " + author
-                + " (" + (isBorrowed() ? "Borrowed" : "Available") + ")";
+                + " (" + (getAvailableCopies() < getTotalNumberOfCopies() ? getTotalNumberOfCopies() - getAvailableCopies() + " Borrowed" + ", " + getAvailableCopies() + " Available" : "All Available") + ")";
     }
 
     /**

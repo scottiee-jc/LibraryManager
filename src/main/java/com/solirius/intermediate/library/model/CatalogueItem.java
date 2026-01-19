@@ -7,17 +7,14 @@ public abstract class CatalogueItem {
      */
     private final String title;
 
-    private int numberOfCopies;
+    private int totalNumberOfCopies;
 
-    /**
-     * Defines whether the book has been borrowed.
-     */
-    private boolean isBorrowed;
+    private int availableCopies;
 
-    public CatalogueItem(String title, int numberOfCopies, boolean isBorrowed) {
+    public CatalogueItem(String title, int totalNumberOfCopies, int availableCopies) {
         this.title = title;
-        this.numberOfCopies = numberOfCopies;
-        this.isBorrowed = isBorrowed;
+        this.totalNumberOfCopies = totalNumberOfCopies;
+        this.availableCopies = availableCopies;
     }
 
     /**
@@ -28,21 +25,25 @@ public abstract class CatalogueItem {
     public String getTitle() {
         return title;
     }
-    public int getNumberOfCopies() {
-        return numberOfCopies;
+    public int getTotalNumberOfCopies() {
+        return totalNumberOfCopies;
     }
+
+    public int getAvailableCopies() {
+        return availableCopies;
+    }
+
+    /**
+     * For when a book is returned
+     */
     public void incrementCopiesByOne() {
-        this.numberOfCopies = numberOfCopies + 1;
+        this.availableCopies = availableCopies + 1;
     }
+
+    /**
+     * For when a book is borrowed
+     */
     public void decrementCopiesByOne() {
-        this.numberOfCopies = numberOfCopies - 1;
-    }
-
-    public boolean isBorrowed() {
-        return isBorrowed;
-    }
-
-    public void setBorrowed(boolean borrowed) {
-        isBorrowed = borrowed;
+        this.availableCopies = availableCopies - 1;
     }
 }

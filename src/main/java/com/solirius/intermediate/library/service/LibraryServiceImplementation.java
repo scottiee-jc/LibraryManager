@@ -5,7 +5,7 @@ import com.solirius.intermediate.library.exceptions.NotBorrowedException;
 import com.solirius.intermediate.library.model.Library;
 import com.solirius.intermediate.library.model.User;
 import com.solirius.intermediate.library.exceptions.BookNotFoundException;
-import com.solirius.intermediate.library.repository.LibraryCatalogueRepository;
+import com.solirius.intermediate.library.repository.LibraryRepository;
 import com.solirius.intermediate.library.model.Book;
 
 import java.io.BufferedWriter;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-public class LibraryServiceImplementation implements LibraryCatalogueRepository, CatalogueItemService {
+public class LibraryServiceImplementation implements LibraryRepository, CatalogueItemService {
     private Library library;
     private final UserService userService;
 
@@ -24,7 +24,6 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
         this.userService = userService;
     }
 
-    @Override
     public void saveLibraryState(String filePath) throws IOException {
         try (BufferedWriter writer =
                      new BufferedWriter(new FileWriter(filePath))) {
@@ -32,11 +31,28 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
             for (Book book : books) {
                 writer.write(book.getTitle() + ";"
                         + book.getAuthor() + ";"
-                        + book.isBorrowed() + ";"
-                        + book.getNumberOfCopies());
+                        + book.getAvailableCopies() + "/"
+                        + book.getTotalNumberOfCopies());
                 writer.newLine();
             }
         }
+    }
+
+    /**
+     * exits the program, saving the library state for catalogue items and users
+     */
+
+    public void exitLibrary(String libraryFilePath){
+        System.out.println("Saving library state...");
+        try {
+            saveLibraryState(libraryFilePath);
+            userService.saveState();
+            System.out.println("LibraryCatalogue state saved successfully.");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+        System.out.println("Thank you for using "
+                + "the LibraryCatalogue Management System!");
     }
     @Override
     public void borrowItem(Scanner scanner, User user) {
@@ -49,7 +65,9 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
             if (library.getLibraryCatalogue().canBorrowBook(book)){
                 // implement borrow logic
                 Book existingBook = library.getLibraryCatalogue().searchBook(book);
-                existingBook.setBorrowed(true);
+                if (existingBook.getTotalNumberOfCopies() == 1){
+                    existingBook.decrementCopiesByOne();
+                }
                 userService.addItem(user, book);
                 library.getUsers().updateUserRecord(user);
                 System.out.println("Book borrowed successfully!");
@@ -77,15 +95,12 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
                     Book book = library.getLibraryCatalogue().searchBook(tempBook);
                     // implement return logic
                     user.getReservedItems().remove(book);
-                    book.setBorrowed(false);
-                    // userService.returnItem(title)
+                    book.incrementCopiesByOne();
                     System.out.println("Book returned successfully!");
                 }
             }
-        } catch (IOException | BookNotFoundException e) {
+        } catch (IOException | BookNotFoundException | NotBorrowedException e) {
             throw new RuntimeException(e.getMessage());
-        } catch (NotBorrowedException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -132,7 +147,7 @@ public class LibraryServiceImplementation implements LibraryCatalogueRepository,
             if (!library.getLibraryCatalogue().bookExists(bookToRemove)){
                 System.out.println("Book doesn't exist. Try again");
             } else {
-                if (library.getLibraryCatalogue().searchBook(bookToRemove).getNumberOfCopies() > 1){
+                if (library.getLibraryCatalogue().searchBook(bookToRemove).getTotalNumberOfCopies() > 1){
                     boolean isValidChoice = false;
                     while (!isValidChoice){
                         System.out.println("Book found. If you would like to remove all copies enter 7, or enter 8 to remove one copy");

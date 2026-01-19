@@ -23,8 +23,12 @@ public class UserService implements UserItemsRepository {
      * Saves a user to the library state
      * @param user
      */
-    public void addUser(User user){
-        library.getUsers().getLibraryUsers().add(user);
+    public void addUser(User user) {
+        if (user == null){
+            throw new IllegalArgumentException("User cannot be null");
+        } else {
+            library.getUsers().getLibraryUsers().add(user);
+        }
     }
 
     /**
@@ -42,7 +46,16 @@ public class UserService implements UserItemsRepository {
      * @return
      */
     public User retrieveUser(User user){
-        return library.getUsers().getLibraryUsers().stream().filter(aUser -> aUser.equals(user)).findFirst().get();
+        if (user == null){
+            throw new IllegalArgumentException("User cannot be null");
+        } else {
+            return library.getUsers()
+                    .getLibraryUsers()
+                    .stream()
+                    .filter(aUser -> aUser.equals(user))
+                    .findFirst()
+                    .orElseThrow();
+        }
     }
 
     @Override
@@ -58,6 +71,9 @@ public class UserService implements UserItemsRepository {
      */
     @Override
     public void addItem(User user, Book book) throws AlreadyBorrowedException {
+        if (book == null){
+            throw new IllegalArgumentException("Book cannot be null");
+        }
         if (!user.isReservedBook(book)){
             user.getReservedItems().add(book);
         } else {

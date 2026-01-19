@@ -1,2 +1,2 @@
-A;Author1;false;1
-B;Author2;true;1
+A;Author1;1/1
+B;Author2;0/1

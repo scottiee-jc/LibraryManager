@@ -47,8 +47,8 @@ class LibraryServiceImplementationTest {
     @Test
     @DisplayName("Save Library State so that two books are written to a file")
     void saveLibraryStateSuccess() throws Exception {
-        Book b1 = new Book("A",1, false,"Author1");
-        Book b2 = new Book("B", 1, true, "Author2");
+        Book b1 = new Book("A",1, 1,"Author1");
+        Book b2 = new Book("B", 1, 0, "Author2");
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
         when(catalogue.getBooks()).thenReturn(List.of(b1, b2));
 
@@ -56,8 +56,8 @@ class LibraryServiceImplementationTest {
         service.saveLibraryState(path);
 
         String content = java.nio.file.Files.readString(java.nio.file.Path.of(path));
-        assertTrue(content.contains("A;Author1;false"));
-        assertTrue(content.contains("B;Author2;true"));
+        assertTrue(content.contains("A;Author1;1/1"));
+        assertTrue(content.contains("B;Author2;0/1"));
     }
 
     /**
@@ -67,14 +67,17 @@ class LibraryServiceImplementationTest {
     @DisplayName("Borrowed item is successfully marked as borrowed")
     void borrowItemSuccess() throws BookNotFoundException, AlreadyBorrowedException {
         Scanner scanner = new Scanner("MyBook\nMyAuthor");
-        Book book = new Book("MyBook", 1, false, "MyAuthor");
+        Book book = new Book("MyBook", 1, 1, "MyAuthor");
         when(catalogue.searchBook(book)).thenReturn(book);
         when(library.getUsers()).thenReturn(userCatalogue);
         when(catalogue.canBorrowBook(book)).thenReturn(true);
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
-        service.borrowItem(scanner, user);
+        User mockUser = mock(User.class);
+        when(mockUser.isReservedBook(book)).thenReturn(true);
+        service.borrowItem(scanner, mockUser);
 
-        assertTrue(book.isBorrowed());
+        assertEquals(0, book.getAvailableCopies());
+        assertTrue(mockUser.isReservedBook(book));
     }
 
     /**
@@ -86,7 +89,7 @@ class LibraryServiceImplementationTest {
     @DisplayName("Item does not exist and therefore cannot be borrowed")
     void borrowItemThrowsException() throws Exception {
         Scanner scanner = new Scanner("MissingBook\nMissingAuthor");
-        Book book = new Book("MissingBook", 1,false,"MissingAuthor");
+        Book book = new Book("MissingBook", 1,1,"MissingAuthor");
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
         when(catalogue.canBorrowBook(book))
                 .thenThrow(new BookNotFoundException("Not found"));
@@ -103,17 +106,31 @@ class LibraryServiceImplementationTest {
     @DisplayName("Test to validate that an item is successfully returned")
     void returnItemSuccess() throws Exception {
         Scanner scanner = new Scanner("MyBook\nMyAuthor");
-        Book book = new Book("MyBook", 1, true, "MyAuthor");
+        Book book = new Book("MyBook", 1, 0, "MyAuthor");
         user.getReservedItems().add(book);
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
         when(catalogue.canReturnBook(book)).thenReturn(true);
-        when(catalogue.searchBook(book)).thenReturn(book);
+        when(library.getLibraryCatalogue().searchBook(any())).thenReturn(book);
+        service.returnItem(scanner, user);
+
+        assertEquals(1, book.getAvailableCopies());
+        assertFalse(user.isReservedBook(book));
+    }
+
+    @Test
+    @DisplayName("Test to validate that an item cannot be successfully returned if total number of copies equals available")
+    void returnItemFailure() throws Exception {
+        Scanner scanner = new Scanner("MyBook\nMyAuthor");
+        Book book = new Book("MyBook", 1, 1, "MyAuthor");
+        user.getReservedItems().add(book);
+        when(library.getLibraryCatalogue()).thenReturn(catalogue);
+        when(catalogue.canReturnBook(book)).thenReturn(false);
 
         service.returnItem(scanner, user);
 
-        assertFalse(book.isBorrowed());
+        assertEquals(1, book.getAvailableCopies());
+        assertTrue(user.isReservedBook(book));
     }
-
     /**
      * A test using an empty line of input to simulate throwing an exception
      */
@@ -161,7 +178,7 @@ class LibraryServiceImplementationTest {
         Book added = captor.getValue();
         assertEquals("NewTitle", added.getTitle());
         assertEquals("NewAuthor", added.getAuthor());
-        assertFalse(added.isBorrowed());
+        assertEquals(1, added.getAvailableCopies());
     }
 
     /**
@@ -171,7 +188,7 @@ class LibraryServiceImplementationTest {
     @DisplayName("Fetching a book from the library catalogue should be successful")
     void fetchOneItemSuccess() {
         Scanner scanner = new Scanner("SearchTitle\nAuthor");
-        Book book = new Book("SearchTitle", 1, false,"Author");
+        Book book = new Book("SearchTitle", 1, 1,"Author");
         when(library.getLibraryCatalogue()).thenReturn(catalogue);
         when(catalogue.searchBook(book)).thenReturn(book);
 

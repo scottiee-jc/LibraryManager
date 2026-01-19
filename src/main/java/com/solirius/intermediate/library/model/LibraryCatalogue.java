@@ -27,13 +27,16 @@ public class LibraryCatalogue {
                     new FileReader(filePath))) {
                 String line;
                 while ((line = reader.readLine()) != null) {
-                    String[] parts = line.split(";");
-                    String title = parts[0];
-                    String author = parts[1];
-                    boolean isBorrowed = Boolean.parseBoolean(parts[2]);
-                    int numOfCopies = Integer.parseInt(parts[3]);
-                    Book book = new Book(title, numOfCopies, isBorrowed, author);
-                    books.add(book);
+                    if (!line.isBlank()){
+                        String[] parts = line.split(";");
+                        String title = parts[0];
+                        String author = parts[1];
+                        String[] copies = parts[2].split("/");
+                        int available = Integer.parseInt(copies[0]);
+                        int numOfCopies = Integer.parseInt(copies[1]);
+                        Book book = new Book(title, numOfCopies, available, author);
+                        books.add(book);
+                    }
                 }
             } catch (IOException e) {
                 System.out.println("Could not load library catalogue records. Starting fresh.");
@@ -61,7 +64,7 @@ public class LibraryCatalogue {
      * @param book
      */
     public void removeBook(final Book book, boolean removeAll) {
-        if (bookExists(book) && book.getNumberOfCopies() > 1 && !removeAll) {
+        if (bookExists(book) && book.getTotalNumberOfCopies() > 1 && !removeAll) {
             Book libBook = searchBook(book);
             libBook.decrementCopiesByOne();
         } else {
@@ -95,7 +98,7 @@ public class LibraryCatalogue {
     public List<Book> viewAvailableBooks() {
         List<Book> availableBooks = new ArrayList<>();
         for (Book book : books) {
-            if (!book.isBorrowed()) {
+            if (book.getAvailableCopies() >= 1) {
                 availableBooks.add(book);
             }
         }
@@ -125,8 +128,8 @@ public class LibraryCatalogue {
         Book searchBook = searchBook(book);
         if (searchBook == null) {
             throw new BookNotFoundException("Book not found: " + book.getTitle());
-        } else if (searchBook.isBorrowed()){
-            throw new AlreadyBorrowedException("Book already borrowed!");
+        } else if (searchBook.getAvailableCopies() == 0){
+            throw new AlreadyBorrowedException("No copies of the book are available!");
         }
         return true;
     }
@@ -139,13 +142,13 @@ public class LibraryCatalogue {
      */
     public boolean canReturnBook(Book book) throws IOException, BookNotFoundException {
         Book searchBook = searchBook(book);
-        if (searchBook != null && !searchBook.isBorrowed()) {
+
+        if (searchBook != null && searchBook.getAvailableCopies() == searchBook.getTotalNumberOfCopies()) {
             throw new IOException("Book already in catalogue: " + book.getTitle());
         } else if (book == null) {
             throw new BookNotFoundException("Book doesn't exist - cannot be returned");
         } else {
             return true;
-
         }
     }
 }

@@ -2,7 +2,6 @@ package com.solirius.intermediate.library.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Represents a user - open for extension to add role based privileges
@@ -49,7 +48,7 @@ public class User {
                 String item;
                 if (catalogueItem instanceof Book){
                     Book book = (Book) catalogueItem;
-                    item = "{" + book.getTitle() + ";" + book.getAuthor() + ";" + book.getNumberOfCopies() + ";" + book.isBorrowed() + "}";
+                    item = "{" + book.getTitle() + ";" + book.getAuthor() + "}";
                 } else {
                     item = catalogueItem.toString() + ",";
                 }

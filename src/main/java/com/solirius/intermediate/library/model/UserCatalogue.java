@@ -6,10 +6,17 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * User catalogue represents the users enlisted at the library
+ */
 public class UserCatalogue {
 
     private final List<User> libraryUsers;
 
+    /**
+     * Loads the users and their borrowed items from a file
+     * @param filePath
+     */
     public UserCatalogue(String filePath) {
         libraryUsers = new ArrayList<>();
         if (filePath != null) {
@@ -29,11 +36,10 @@ public class UserCatalogue {
                             for (String s : items) {
                                 s = s.replace("{", "").replace("}","");
                                 String[] itemParts = s.split(";");
-                                if (itemParts.length == 4){
+                                if (itemParts.length == 2){
                                     String title = itemParts[0];
                                     String author = itemParts[1];
-                                    int numOfCopies = Integer.parseInt(itemParts[2]);
-                                    user.getReservedItems().add(new Book(title, numOfCopies, true, author));
+                                    user.getReservedItems().add(new Book(title, author));
                                 } // can implement logic for other catalogue items in future
                             }
                             libraryUsers.add(user);

@@ -1,2 +1,2 @@
-great gatsby;f. scott fitzgerald;false;1
-the life of scott;scott;false;1
+the life of scott;scott;0/1
+1984;george orwell;2/2
